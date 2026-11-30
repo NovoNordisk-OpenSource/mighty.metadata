@@ -2,6 +2,15 @@
 
 * The `repos` field in `_mighty.yml` documents the `github::` prefix for
   GitHub component repos, required by mighty.component 0.2.0 (#64).
+* `populate_sparse()` writes a `component` for two-part predecessor
+  references: `mighty_col_mutate` for the current domain, `mighty_col_rename`
+  for another column of a base domain, and `mighty_col_echo` for other
+  domains, with `by` keys from the study or `external_data`. No component is
+  written for the same column of a base domain, or without `_mighty.yml`
+  (#88).
+* `populate_sparse()` keeps a user-set `origin` and `component` instead of
+  setting `origin` to `"Predecessor"` (#88).
+* Lowercase predecessor references, e.g. `adsl.age`, give an error (#88).
 
 # mighty.metadata 0.2.1
 
