@@ -6,6 +6,13 @@ subclass: ADVERSE EVENT
 structure: One record per adverse event per subject
 keys: [USUBJID, AESEQ]
 
+population:
+  base:
+    - domain: AE
+      depends:
+        - USUBJID
+      filter: USUBJID != ""
+
 usecore: true
 
 columns:
