@@ -7,6 +7,38 @@
 #' predecessors are resolved along the chain in one run, the nearest
 #' predecessor wins per field, and circular references give an error.
 #'
+#' @details
+#' ## Fields
+#'
+#' - `origin`: kept if set, otherwise `"Predecessor"`.
+#' - `method`: unchanged.
+#' - `component`: kept if set, otherwise mapped as below. Never inherited.
+#' - Other fields: inherited from the predecessor if not set, also when
+#'   `component` is set.
+#'
+#' ## Components
+#'
+#' The `component` is mapped from the predecessor `SOURCE.COLUMN`. Base
+#' domains are the `domain` entries of `population.base` of the current
+#' domain.
+#'
+#' | Condition                                  | `component.id`      |
+#' |--------------------------------------------|---------------------|
+#' | `SOURCE` is the current domain             | `mighty_col_mutate` |
+#' | `SOURCE` is a base domain, same column     | none                |
+#' | `SOURCE` is a base domain, other column    | `mighty_col_rename` |
+#' | Any other `SOURCE`                         | `mighty_col_echo`   |
+#'
+#' The first matching row applies.
+#'
+#' `component.with` holds `domain` and `column` (the current column),
+#' `source_domain` and `source_column` (the predecessor). For
+#' `mighty_col_echo` it also holds `by`, the keys of the source domain: from
+#' the study domain if it is in the study, otherwise from `external_data` in
+#' `_mighty.yml`. Missing keys give an error.
+#'
+#' No component is written if the study has no `@mighty` config.
+#'
 #' @param x A [mighty_study] or [mighty_domain] object.
 #' @param ... Additional arguments passed to methods.
 #'
@@ -92,15 +124,99 @@ update_predecessor <- function(
     setdiff(y = discard) |>
     setdiff(y = names(column))
 
+  updates <- pred[updated_values]
+  if (is.null(column[["origin"]])) {
+    updates[["origin"]] <- "Predecessor"
+  }
+  if (is.null(column[["component"]])) {
+    updates[["component"]] <- predecessor_component(
+      column = column,
+      domain = x,
+      study = study
+    )
+  }
+
   do.call(
     what = update_column,
     args = c(
       x = list(x),
       id = list(id),
-      origin = list("Predecessor"),
-      pred[updated_values]
+      updates
     )
   )
+}
+
+#' Helper function to map a predecessor column to a mighty component.
+#' Returns `NULL` when no component applies: no `@mighty` config, or the
+#' column is taken as is from a base domain.
+#' @noRd
+predecessor_component <- function(column, domain, study) {
+  if (is.null(study@mighty)) {
+    return(NULL)
+  }
+
+  pred <- parse_predecessor(
+    method = column$method,
+    study_domains = names(study)
+  )
+
+  with <- list(
+    domain = domain$id,
+    column = column$id,
+    source_domain = pred$domain,
+    source_column = pred$column
+  )
+
+  if (pred$domain == domain$id) {
+    return(list(id = "mighty_col_mutate", with = with))
+  }
+
+  base_domains <- domain$population$base |>
+    lapply(FUN = \(x) x[["domain"]]) |>
+    unlist()
+
+  if (pred$domain %in% base_domains) {
+    if (pred$column == column$id) {
+      return(NULL)
+    }
+    return(list(id = "mighty_col_rename", with = with))
+  }
+
+  with$by <- predecessor_keys(
+    domain = pred$domain,
+    study = study,
+    path = paste(domain$id, column$id, sep = ".")
+  )
+
+  list(id = "mighty_col_echo", with = with)
+}
+
+#' Helper function to get the keys of a predecessor domain, either from the
+#' study or from `external_data` in `_mighty.yml`.
+#' @noRd
+predecessor_keys <- function(domain, study, path) {
+  if (domain %in% names(study)) {
+    keys <- study[[domain]]$keys
+  } else {
+    external <- study@mighty$external_data
+    keys <- lapply(
+      X = external[list_ids(external) %in% domain],
+      FUN = \(x) x[["keys"]]
+    )
+  }
+
+  keys <- as.character(unlist(keys))
+
+  if (!length(keys)) {
+    chain <- format_chain(path) # nolint: object_usage_linter. Used in cli glue.
+    cli::cli_abort(c(
+      "{chain}: No keys found for predecessor domain {.code {domain}}.",
+      "i" = "Add {.code {domain}} with its keys to {.field external_data} in
+      {.file _mighty.yml}."
+    ))
+  }
+
+  keys
 }
 
 #' Helper function to resolve the metadata of a predecessor, following
