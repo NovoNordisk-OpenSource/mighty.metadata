@@ -123,8 +123,12 @@ resolve_predecessor <- function(column, study, path, discard) {
     cli::cli_abort("Circular predecessor reference: {cycle}")
   }
 
-  pred_table <- gsub(pattern = "\\..*$", replacement = "", x = column$method)
-  pred_column <- gsub(pattern = "^.*\\.", replacement = "", x = column$method)
+  parsed <- parse_predecessor(
+    method = column$method,
+    study_domains = names(study)
+  )
+  pred_table <- parsed$domain
+  pred_column <- parsed$column
 
   if (!pred_table %in% names(study)) {
     zephyr::msg_debug(
