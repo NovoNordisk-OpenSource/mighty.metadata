@@ -24,9 +24,14 @@ test_that("populate_sparse() - works on a single mighty_domain", {
     mighty_study() |>
     populate_core()
 
-  populate_sparse(study$ADAE, study = study) |>
+  adae <- populate_sparse(study$ADAE, study = study) |>
     expect_no_condition() |>
     expect_s7_class(mighty_domain)
+
+  expect_identical(
+    select_column(adae, "SEX")$component$id,
+    "mighty_col_echo"
+  )
 })
 
 test_that("populate_sparse() - errors when predecessor does not exist", {
@@ -146,6 +151,17 @@ test_that("populate_sparse() resolves chains across domains in one run", {
   expect_identical(age$label, "AE age")
   expect_identical(age$codelist, "REGION")
   expect_idempotent(study, populate_sparse)
+
+  res <- populate_sparse(study)
+  expect_null(select_column(res$ADSL, "AGE")$component)
+  expect_identical(
+    select_column(res$ADAE, "AGE")$component$with[c("source_domain", "by")],
+    list(source_domain = "ADSL", by = "USUBJID")
+  )
+  expect_identical(
+    age$component$with[c("source_domain", "by")],
+    list(source_domain = "ADAE", by = c("USUBJID", "AESEQ"))
+  )
 })
 
 test_that("populate_sparse() resolves chains for a single mighty_domain", {
@@ -183,6 +199,7 @@ test_that("populate_sparse() resolves chains within one domain", {
     select_column("NEWVAR2")
 
   expect_identical(newvar2$label, "Age")
+  expect_identical(newvar2$component$id, "mighty_col_mutate")
 })
 
 test_that("populate_sparse() errors on circular predecessor references", {
@@ -226,4 +243,151 @@ test_that("populate_sparse() stops chains at component columns", {
   expect_identical(bmibl$origin, "Predecessor")
   expect_identical(bmibl$component$id, "mighty_col_echo")
   expect_idempotent(study, populate_sparse)
+})
+
+test_that("populate_sparse() maps predecessors to components", {
+  study <- test_path("test_study") |>
+    mighty_study() |>
+    populate_core()
+  study$ADSL <- add_column(study$ADSL, id = "AGEX", method = "ADSL.AGE")
+
+  res <- populate_sparse(study)
+
+  select_column(res$ADSL, "AGEX")$component |>
+    expect_identical(list(
+      id = "mighty_col_mutate",
+      with = list(
+        domain = "ADSL",
+        column = "AGEX",
+        source_domain = "ADSL",
+        source_column = "AGE"
+      )
+    ))
+
+  select_column(res$ADSL, "AGE")$component |>
+    expect_null()
+
+  select_column(res$ADVS, "PARAMCD")$component |>
+    expect_identical(list(
+      id = "mighty_col_rename",
+      with = list(
+        domain = "ADVS",
+        column = "PARAMCD",
+        source_domain = "VS",
+        source_column = "VSTESTCD"
+      )
+    ))
+
+  select_column(res$ADAE, "SEX")$component |>
+    expect_identical(list(
+      id = "mighty_col_echo",
+      with = list(
+        domain = "ADAE",
+        column = "SEX",
+        source_domain = "ADSL",
+        source_column = "SEX",
+        by = "USUBJID"
+      )
+    ))
+})
+
+test_that("populate_sparse() takes echo keys from external_data", {
+  study <- test_path("test_study") |>
+    mighty_study()
+  study$ADAE <- add_column(study$ADAE, id = "AGE", method = "DM.AGE")
+
+  select_column(populate_sparse(study)$ADAE, "AGE")$component |>
+    expect_identical(list(
+      id = "mighty_col_echo",
+      with = list(
+        domain = "ADAE",
+        column = "AGE",
+        source_domain = "DM",
+        source_column = "AGE",
+        by = c("STUDYID", "USUBJID")
+      )
+    ))
+})
+
+test_that("populate_sparse() errors when echo keys are missing", {
+  study <- test_path("test_study") |>
+    mighty_study()
+  study$ADAE <- add_column(study$ADAE, id = "LBVAL", method = "LB.LBSTRESN")
+
+  populate_sparse(study) |>
+    expect_error(
+      "`ADAE.LBVAL`: No keys found for predecessor domain `LB`.",
+      fixed = TRUE
+    )
+})
+
+test_that("populate_sparse() echoes all other domains without population", {
+  study <- test_path("test_study") |>
+    mighty_study() |>
+    populate_core()
+  study$ADAE$population <- NULL
+  study$ADAE$columns <- Filter(
+    f = \(x) !isTRUE(grepl(pattern = "^AE\\.", x = x$method)),
+    x = study$ADAE$columns
+  )
+  study$ADAE <- add_column(study$ADAE, id = "TRTEMFN", method = "ADAE.TRTEMFL")
+
+  adae <- populate_sparse(study)$ADAE
+
+  expect_identical(select_column(adae, "SEX")$component$id, "mighty_col_echo")
+  expect_identical(
+    select_column(adae, "TRTEMFN")$component$id,
+    "mighty_col_mutate"
+  )
+})
+
+test_that("populate_sparse() writes no components without @mighty", {
+  study <- test_path("test_study") |>
+    mighty_study() |>
+    populate_core()
+  study@mighty <- NULL
+
+  res <- populate_sparse(study)
+
+  res |>
+    lapply(FUN = \(x) lapply(X = x$columns, FUN = \(col) col$component)) |>
+    unlist() |>
+    expect_null()
+
+  sex <- select_column(res$ADAE, "SEX")
+  expect_identical(sex$origin, "Predecessor")
+  expect_identical(sex$label, select_column(res$ADSL, "SEX")$label)
+})
+
+test_that("populate_sparse() keeps user origin, method and component", {
+  study <- test_path("test_study") |>
+    mighty_study()
+  study$ADAE <- study$ADAE |>
+    add_column(id = "AGE", method = "ADSL.AGE", origin = "Derived") |>
+    add_column(
+      id = "SITEID",
+      method = "ADSL.SITEID",
+      component = list(id = "siteid_01.R")
+    )
+
+  adae <- populate_sparse(study)$ADAE
+
+  age <- select_column(adae, "AGE")
+  expect_identical(age$origin, "Derived")
+  expect_identical(age$method, "ADSL.AGE")
+  expect_identical(age$component$id, "mighty_col_echo")
+
+  siteid <- select_column(adae, "SITEID")
+  expect_identical(siteid$component, list(id = "siteid_01.R"))
+  expect_identical(siteid$origin, "Predecessor")
+  expect_identical(siteid$label, "Study Site Identifier")
+})
+
+test_that("populate_sparse() errors on lowercase predecessor references", {
+  study <- test_path("test_study") |>
+    mighty_study()
+  study$ADAE <- add_column(study$ADAE, id = "AGE", method = "adsl.age")
+
+  populate_sparse(study) |>
+    expect_error("Malformed predecessor \"adsl.age\"", fixed = TRUE)
 })
