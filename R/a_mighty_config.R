@@ -32,8 +32,9 @@
 #'
 #' The required `repos` field specifies where `mighty.component` should look
 #' for shared components. Each entry is either a local path (e.g. `"."`) or a
-#' GitHub reference in `owner/repo/subdir@ref` format (e.g.
-#' `"NovoNordisk-OpenSource/mighty.standards/components@main"`).
+#' GitHub reference (e.g.
+#' `"github::NovoNordisk-OpenSource/mighty.standards/components@main"`). See
+#' [mighty.component::mighty_repo()] for all supported formats.
 #'
 #' @section Write Config:
 #' Use [write_config()] to serialize a `mighty_config()` object back to a

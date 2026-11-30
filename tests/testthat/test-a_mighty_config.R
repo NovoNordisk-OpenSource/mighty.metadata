@@ -42,7 +42,7 @@ test_that("mighty_config repos field is accessible", {
   expect_equal(length(x$repos), 2L)
   expect_equal(
     x$repos[[1]],
-    "NovoNordisk-OpenSource/mighty.standards/components@main"
+    "github::NovoNordisk-OpenSource/mighty.standards/components@main"
   )
   expect_equal(x$repos[[2]], ".")
 })
