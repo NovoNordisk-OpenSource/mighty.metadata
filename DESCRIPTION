@@ -35,6 +35,7 @@ Imports:
     zephyr
 Suggests:
     knitr,
+    mighty.component (>= 0.2.0),
     rmarkdown,
     testthat (>= 3.0.0),
     tidyr,
