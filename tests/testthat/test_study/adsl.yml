@@ -4,6 +4,13 @@ class: SUBJECT LEVEL ANALYSIS DATASET
 structure: One record per subject
 keys: USUBJID
 
+population:
+  base:
+    - domain: DM
+      depends:
+        - USUBJID
+      filter: USUBJID != ""
+
 columns:
   - id: STUDYID
     label: Study Identifier
