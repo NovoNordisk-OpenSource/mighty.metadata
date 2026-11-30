@@ -224,6 +224,6 @@ test_that("populate_sparse() stops chains at component columns", {
   expect_identical(bmibl$label, "Baseline BMI")
   expect_identical(bmibl$method, "ADSL.BMIBL")
   expect_identical(bmibl$origin, "Predecessor")
-  expect_null(bmibl$component)
+  expect_identical(bmibl$component$id, "mighty_col_echo")
   expect_idempotent(study, populate_sparse)
 })

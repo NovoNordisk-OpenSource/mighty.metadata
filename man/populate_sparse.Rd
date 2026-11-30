@@ -22,6 +22,41 @@ metadata from the referenced predecessor. Predecessors that are themselves
 predecessors are resolved along the chain in one run, the nearest
 predecessor wins per field, and circular references give an error.
 }
+\details{
+\subsection{Fields}{
+\itemize{
+\item \code{origin}: kept if set, otherwise \code{"Predecessor"}.
+\item \code{method}: unchanged.
+\item \code{component}: kept if set, otherwise mapped as below. Never inherited.
+\item Other fields: inherited from the predecessor if not set, also when
+\code{component} is set.
+}
+}
+
+\subsection{Components}{
+
+The \code{component} is mapped from the predecessor \code{SOURCE.COLUMN}. Base
+domains are the \code{domain} entries of \code{population.base} of the current
+domain.\tabular{ll}{
+   Condition \tab \code{component.id} \cr
+   \code{SOURCE} is the current domain \tab \code{mighty_col_mutate} \cr
+   \code{SOURCE} is a base domain, same column \tab none \cr
+   \code{SOURCE} is a base domain, other column \tab \code{mighty_col_rename} \cr
+   Any other \code{SOURCE} \tab \code{mighty_col_echo} \cr
+}
+
+
+The first matching row applies.
+
+\code{component.with} holds \code{domain} and \code{column} (the current column),
+\code{source_domain} and \code{source_column} (the predecessor). For
+\code{mighty_col_echo} it also holds \code{by}, the keys of the source domain: from
+the study domain if it is in the study, otherwise from \code{external_data} in
+\verb{_mighty.yml}. Missing keys give an error.
+
+No component is written if the study has no \verb{@mighty} config.
+}
+}
 \examples{
 study <- mighty_study(
   path = system.file("examples", package = "mighty.metadata")
