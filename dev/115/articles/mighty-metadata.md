@@ -402,7 +402,7 @@ names(study)
 study@study$study_id
 #> [1] "example_study"
 study@mighty$repos
-#> [1] "NovoNordisk-OpenSource/mighty.standards/components@main"
+#> [1] "github::NovoNordisk-OpenSource/mighty.standards/components@main"
 #> [2] "."
 ```
 

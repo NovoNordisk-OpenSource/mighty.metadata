@@ -2,6 +2,9 @@
 
 ## mighty.metadata (development version)
 
+- The `repos` field in `_mighty.yml` documents the `github::` prefix for
+  GitHub component repos, required by mighty.component 0.2.0
+  ([\#64](https://github.com/NovoNordisk-OpenSource/mighty.metadata/issues/64)).
 - [`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
   writes a `component` for two-part predecessor references:
   `mighty_col_mutate` for the current domain, `mighty_col_rename` for

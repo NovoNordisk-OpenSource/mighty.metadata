@@ -127,6 +127,8 @@ study
 #> <mighty.metadata::mighty_study/list/S7_object>
 #> @ mighty: <mighty.metadata::mighty_config>
 #> @ study: <mighty.metadata::study_config>
+#> @ documents: 2 entries
+#> @ codelists: 1 entries
 #> $ ADAE: <mighty.metadata::mighty_domain>
 #> $ ADSL: <mighty.metadata::mighty_domain>
 #> $ ADVS: <mighty.metadata::mighty_domain>
@@ -143,11 +145,12 @@ names(study)
 study@study
 #> <mighty.metadata::study_config>
 #> Study ID: example_study
-#> Fields: `study_id`
+#> Fields: `study_id`, `standards`, and `terminology`
 study@mighty
 #> <mighty.metadata::mighty_config>
 #> External data: 3 sources (`DM`, `VS`, and `AE`)
-#> Repos: 2 (`NovoNordisk-OpenSource/mighty.standards/components@main` and `.`)
+#> Repos: 2 (`github::NovoNordisk-OpenSource/mighty.standards/components@main` and
+#> `.`)
 ```
 
 ## Useful links
