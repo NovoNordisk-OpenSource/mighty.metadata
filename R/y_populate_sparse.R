@@ -22,20 +22,22 @@
 #' domains are the `domain` entries of `population.base` of the current
 #' domain.
 #'
-#' | Condition                                  | `component.id`      |
-#' |--------------------------------------------|---------------------|
-#' | `SOURCE` is the current domain             | `mighty_col_mutate` |
-#' | `SOURCE` is a base domain, same column     | none                |
-#' | `SOURCE` is a base domain, other column    | `mighty_col_rename` |
-#' | Any other `SOURCE`                         | `mighty_col_echo`   |
+#' | Condition                          | `component.id`      |
+#' |------------------------------------|---------------------|
+#' | Current domain                     | `mighty_col_mutate` |
+#' | Only base domain, same column      | none                |
+#' | Only base domain, column in domain | `mighty_col_mutate` |
+#' | Only base domain, other column     | `mighty_col_rename` |
+#' | Any other domain                   | `mighty_col_echo`   |
 #'
-#' The first matching row applies.
+#' The first matching row applies. `SOURCE` is the predecessor domain. With
+#' several base domains, references to them are treated as any other domain.
 #'
-#' `component.with` holds `domain` and `column` (the current column),
-#' `source_domain` and `source_column` (the predecessor). For
-#' `mighty_col_echo` it also holds `by`, the keys of the source domain: from
-#' the study domain if it is in the study, otherwise from `external_data` in
-#' `_mighty.yml`. Missing keys give an error.
+#' `component.with` holds `domain` and `column` (the current domain and
+#' column) and `source_column` (the predecessor column). For
+#' `mighty_col_echo` it also holds `source_domain` and `by`, the keys of the
+#' source domain: from the study domain if it is in the study, otherwise from
+#' `external_data` in `_mighty.yml`. Missing keys give an error.
 #'
 #' No component is written if the study has no `@mighty` config.
 #'
