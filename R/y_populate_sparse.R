@@ -163,7 +163,6 @@ predecessor_component <- function(column, domain, study) {
   with <- list(
     domain = domain$id,
     column = column$id,
-    source_domain = pred$domain,
     source_column = pred$column
   )
 
@@ -182,10 +181,16 @@ predecessor_component <- function(column, domain, study) {
     return(list(id = "mighty_col_rename", with = with))
   }
 
-  with$by <- predecessor_keys(
-    domain = pred$domain,
-    study = study,
-    path = paste(domain$id, column$id, sep = ".")
+  with <- list(
+    domain = domain$id,
+    column = column$id,
+    source_domain = pred$domain,
+    source_column = pred$column,
+    by = predecessor_keys(
+      domain = pred$domain,
+      study = study,
+      path = paste(domain$id, column$id, sep = ".")
+    )
   )
 
   list(id = "mighty_col_echo", with = with)

@@ -259,7 +259,6 @@ test_that("populate_sparse() maps predecessors to components", {
       with = list(
         domain = "ADSL",
         column = "AGEX",
-        source_domain = "ADSL",
         source_column = "AGE"
       )
     ))
@@ -273,7 +272,6 @@ test_that("populate_sparse() maps predecessors to components", {
       with = list(
         domain = "ADVS",
         column = "PARAMCD",
-        source_domain = "VS",
         source_column = "VSTESTCD"
       )
     ))
