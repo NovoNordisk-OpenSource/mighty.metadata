@@ -6,12 +6,12 @@
   GitHub component repos, required by mighty.component 0.2.0
   ([\#64](https://github.com/NovoNordisk-OpenSource/mighty.metadata/issues/64)).
 - [`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
-  writes a `component` for two-part predecessor references:
-  `mighty_col_mutate` for the current domain, `mighty_col_rename` for
-  another column of a base domain, and `mighty_col_echo` for other
-  domains, with `by` keys from the study or `external_data`. No
-  component is written for the same column of a base domain, or without
-  `_mighty.yml`
+  writes a `component` for two-part predecessor references, as {mighty}
+  does: `mighty_col_mutate` for a column of the current domain,
+  `mighty_col_rename` for another column of a single base domain, and
+  `mighty_col_echo` otherwise, with `by` keys from the study or
+  `external_data`. No component is written for the same column of a
+  single base domain, or without `_mighty.yml`
   ([\#88](https://github.com/NovoNordisk-OpenSource/mighty.metadata/issues/88)).
 - [`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
   keeps a user-set `origin` and `component` instead of setting `origin`
