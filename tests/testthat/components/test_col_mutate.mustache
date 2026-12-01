@@ -1,0 +1,15 @@
+#' @title Mutate a column
+#' @description
+#' Creates a column from another column in the same domain.
+#'
+#' @param domain `character` Name of the domain
+#' @param column `character` Name of the new column
+#' @param source_column `character` Name of the source column
+#' @type column
+#' @origin Derived
+#' @method Copy of {{{domain}}}.{{{source_column}}}
+#' @depends {{{domain}}} {{{source_column}}}
+#' @outputs {{{column}}}
+#' @code
+{{{domain}}} <- {{{domain}}} |>
+  dplyr::mutate({{{column}}} = {{{source_column}}})

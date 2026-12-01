@@ -1,0 +1,11 @@
+#' @title Assign a fixed column
+#' @description
+#' Creates the column FIXED with a fixed value in ADSL.
+#'
+#' @type column
+#' @origin Assigned
+#' @method Set to 1
+#' @outputs FIXED
+#' @code
+ADSL <- ADSL |>
+  dplyr::mutate(FIXED = 1)
