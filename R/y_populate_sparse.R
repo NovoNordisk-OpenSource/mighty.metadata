@@ -178,6 +178,9 @@ predecessor_component <- function(column, domain, study) {
     if (pred$column == column$id) {
       return(NULL)
     }
+    if (pred$column %in% list_ids(domain$columns)) {
+      return(list(id = "mighty_col_mutate", with = with))
+    }
     return(list(id = "mighty_col_rename", with = with))
   }
 
