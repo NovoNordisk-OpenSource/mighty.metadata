@@ -148,7 +148,7 @@ update_predecessor <- function(
 
 #' Helper function to map a predecessor column to a mighty component.
 #' Returns `NULL` when no component applies: no `@mighty` config, or the
-#' column is taken as is from a base domain.
+#' column is taken as is from the only base domain.
 #' @noRd
 predecessor_component <- function(column, domain, study) {
   if (is.null(study@mighty)) {
@@ -160,28 +160,27 @@ predecessor_component <- function(column, domain, study) {
     study_domains = names(study)
   )
 
-  with <- list(
-    domain = domain$id,
-    column = column$id,
-    source_column = pred$column
-  )
-
-  if (pred$domain == domain$id) {
-    return(list(id = "mighty_col_mutate", with = with))
-  }
-
   base_domains <- domain$population$base |>
     lapply(FUN = \(x) x[["domain"]]) |>
     unlist()
+  single_base <- length(base_domains) == 1L && pred$domain %in% base_domains
 
-  if (pred$domain %in% base_domains) {
-    if (pred$column == column$id) {
-      return(NULL)
+  if (single_base && pred$column == column$id) {
+    return(NULL)
+  }
+
+  if (pred$domain == domain$id || single_base) {
+    id <- if (pred$column %in% list_ids(domain$columns)) {
+      "mighty_col_mutate"
+    } else {
+      "mighty_col_rename"
     }
-    if (pred$column %in% list_ids(domain$columns)) {
-      return(list(id = "mighty_col_mutate", with = with))
-    }
-    return(list(id = "mighty_col_rename", with = with))
+    with <- list(
+      domain = domain$id,
+      column = column$id,
+      source_column = pred$column
+    )
+    return(list(id = id, with = with))
   }
 
   with <- list(
