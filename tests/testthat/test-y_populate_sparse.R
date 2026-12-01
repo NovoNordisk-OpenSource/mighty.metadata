@@ -300,6 +300,45 @@ test_that("populate_sparse() maps predecessors to components", {
     ))
 })
 
+test_that("populate_sparse() echoes base domains with several base domains", {
+  study <- test_path("test_study") |>
+    mighty_study()
+  study$ADVS$population$base <- c(
+    study$ADVS$population$base,
+    list(list(domain = "SUPPVS", depends = "QNAM", filter = "QNAM != ''"))
+  )
+  study@mighty$external_data <- c(
+    study@mighty$external_data,
+    list(list(id = "VS", keys = c("STUDYID", "USUBJID", "VSSEQ")))
+  )
+
+  advs <- populate_sparse(study)$ADVS
+
+  select_column(advs, "STUDYID")$component |>
+    expect_identical(list(
+      id = "mighty_col_echo",
+      with = list(
+        domain = "ADVS",
+        column = "STUDYID",
+        source_domain = "VS",
+        source_column = "STUDYID",
+        by = c("STUDYID", "USUBJID", "VSSEQ")
+      )
+    ))
+
+  select_column(advs, "PARAMCD")$component |>
+    expect_identical(list(
+      id = "mighty_col_echo",
+      with = list(
+        domain = "ADVS",
+        column = "PARAMCD",
+        source_domain = "VS",
+        source_column = "VSTESTCD",
+        by = c("STUDYID", "USUBJID", "VSSEQ")
+      )
+    ))
+})
+
 test_that("populate_sparse() takes echo keys from external_data", {
   study <- test_path("test_study") |>
     mighty_study()
