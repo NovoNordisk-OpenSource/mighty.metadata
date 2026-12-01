@@ -21,7 +21,7 @@ save it back as a yaml file."><meta property="og:image" content="https://novonor
 
     <a class="navbar-brand me-2" href="../index.html">mighty.metadata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,8 +114,9 @@ keys of any datasets external to the ADaM study (e.g. SDTM or reference
 datasets) that ADaM domain specifications may depend on.</p>
 <p>The required <code>repos</code> field specifies where <code>mighty.component</code> should look
 for shared components. Each entry is either a local path (e.g. <code>"."</code>) or a
-GitHub reference in <code>owner/repo/subdir@ref</code> format (e.g.
-<code>"NovoNordisk-OpenSource/mighty.standards/components@main"</code>).</p>
+GitHub reference (e.g.
+<code>"github::NovoNordisk-OpenSource/mighty.standards/components@main"</code>). See
+<code><a href="https://novonordisk-opensource.github.io/mighty.component/reference/mighty_repo.html" class="external-link">mighty.component::mighty_repo()</a></code> for all supported formats.</p>
     </div>
     <div class="section level2">
     <h2 id="write-config">Write Config<a class="anchor" aria-label="anchor" href="#write-config"></a></h2>
@@ -140,7 +141,8 @@ the file the object was loaded from.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;mighty.metadata::mighty_config&gt;</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> External data: 3 sources (`DM`, `VS`, and `AE`)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Repos: 2 (`NovoNordisk-OpenSource/mighty.standards/components@main` and `.`)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Repos: 2 (`github::NovoNordisk-OpenSource/mighty.standards/components@main` and</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> `.`)</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Underlying object is a `list`</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
@@ -155,11 +157,11 @@ the file the object was loaded from.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ :List of 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. ..$ id  : chr "AE"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   .. ..$ keys: chr [1:2] "STUDYID" "USUBJID"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  $ repos        : chr [1:2] "NovoNordisk-OpenSource/mighty.standards/components@main" "."</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  $ repos        : chr [1:2] "github::NovoNordisk-OpenSource/mighty.standards/components@main" "."</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  @ schema   : chr "/home/runner/work/_temp/Library/mighty.metadata/schema/mighty.json"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  @ validator: &lt;S7schema::validator&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  .. @ context:List of 6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  .. .. $ context :&lt;pointer: 0x5cccd018e900&gt; </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  .. .. $ context :&lt;pointer: 0x59eac5d4c6f0&gt; </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  .. .. $ validate:function (code_string)  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  .. .. $ source  :function (file = NULL, code = NULL)  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  .. .. $ call    :function (function_name, ...)  </span>

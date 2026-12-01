@@ -143,7 +143,8 @@ study@study
 study@mighty
 #> <mighty.metadata::mighty_config>
 #> External data: 3 sources (`DM`, `VS`, and `AE`)
-#> Repos: 2 (`NovoNordisk-OpenSource/mighty.standards/components@main` and `.`)
+#> Repos: 2 (`github::NovoNordisk-OpenSource/mighty.standards/components@main` and
+#> `.`)
 
 # Access study-level documents metadata
 study@documents
