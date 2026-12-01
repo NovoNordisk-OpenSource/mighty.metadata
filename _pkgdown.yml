@@ -14,6 +14,7 @@ reference:
       - study_config
       - resolve_includes
       - resolve_subsets
+      - resolve_components
       - populate_core
       - populate_sparse
       - create_md_col
