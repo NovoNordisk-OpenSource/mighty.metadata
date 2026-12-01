@@ -250,6 +250,7 @@ test_that("populate_sparse() maps predecessors to components", {
     mighty_study() |>
     populate_core()
   study$ADSL <- add_column(study$ADSL, id = "AGEX", method = "ADSL.AGE")
+  study$ADAE <- add_column(study$ADAE, id = "SRCSEQ", method = "AE.AESEQ")
 
   res <- populate_sparse(study)
 
@@ -265,6 +266,16 @@ test_that("populate_sparse() maps predecessors to components", {
 
   select_column(res$ADSL, "AGE")$component |>
     expect_null()
+
+  select_column(res$ADAE, "SRCSEQ")$component |>
+    expect_identical(list(
+      id = "mighty_col_mutate",
+      with = list(
+        domain = "ADAE",
+        column = "SRCSEQ",
+        source_column = "AESEQ"
+      )
+    ))
 
   select_column(res$ADVS, "PARAMCD")$component |>
     expect_identical(list(
