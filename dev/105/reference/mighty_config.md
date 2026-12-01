@@ -56,8 +56,11 @@ reference datasets) that ADaM domain specifications may depend on.
 
 The required `repos` field specifies where `mighty.component` should
 look for shared components. Each entry is either a local path (e.g.
-`"."`) or a GitHub reference in `owner/repo/subdir@ref` format (e.g.
-`"NovoNordisk-OpenSource/mighty.standards/components@main"`).
+`"."`) or a GitHub reference (e.g.
+`"github::NovoNordisk-OpenSource/mighty.standards/components@main"`).
+See
+[`mighty.component::mighty_repo()`](https://novonordisk-opensource.github.io/mighty.component/reference/mighty_repo.html)
+for all supported formats.
 
 ## Write Config
 
@@ -85,7 +88,8 @@ x <- mighty_config(
 print(x)
 #> <mighty.metadata::mighty_config>
 #> External data: 3 sources (`DM`, `VS`, and `AE`)
-#> Repos: 2 (`NovoNordisk-OpenSource/mighty.standards/components@main` and `.`)
+#> Repos: 2 (`github::NovoNordisk-OpenSource/mighty.standards/components@main` and
+#> `.`)
 
 # Underlying object is a `list`
 str(x)
@@ -100,11 +104,11 @@ str(x)
 #>   ..$ :List of 2
 #>   .. ..$ id  : chr "AE"
 #>   .. ..$ keys: chr [1:2] "STUDYID" "USUBJID"
-#>  $ repos        : chr [1:2] "NovoNordisk-OpenSource/mighty.standards/components@main" "."
+#>  $ repos        : chr [1:2] "github::NovoNordisk-OpenSource/mighty.standards/components@main" "."
 #>  @ schema   : chr "/home/runner/work/_temp/Library/mighty.metadata/schema/mighty.json"
 #>  @ validator: <S7schema::validator>
 #>  .. @ context:List of 6
-#>  .. .. $ context :<pointer: 0x5619667d8840> 
+#>  .. .. $ context :<pointer: 0x621c6e648f80> 
 #>  .. .. $ validate:function (code_string)  
 #>  .. .. $ source  :function (file = NULL, code = NULL)  
 #>  .. .. $ call    :function (function_name, ...)  

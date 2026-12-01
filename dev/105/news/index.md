@@ -2,6 +2,10 @@
 
 ## mighty.metadata (development version)
 
+- The `repos` field in `_mighty.yml` documents the `github::` prefix for
+  GitHub component repos, required by mighty.component 0.2.0
+  ([\#64](https://github.com/NovoNordisk-OpenSource/mighty.metadata/issues/64)).
+
 ## mighty.metadata 0.2.1
 
 CRAN release: 2026-11-27
