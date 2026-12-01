@@ -1,3 +1,8 @@
+# mighty.metadata (development version)
+
+* The `repos` field in `_mighty.yml` documents the `github::` prefix for
+  GitHub component repos, required by mighty.component 0.2.0 (#64).
+
 # mighty.metadata 0.2.1
 
 * `populate_core()` can run again on its own output without errors, and errors

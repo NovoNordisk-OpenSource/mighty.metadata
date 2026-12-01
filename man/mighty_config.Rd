@@ -41,8 +41,9 @@ datasets) that ADaM domain specifications may depend on.
 
 The required \code{repos} field specifies where \code{mighty.component} should look
 for shared components. Each entry is either a local path (e.g. \code{"."}) or a
-GitHub reference in \code{owner/repo/subdir@ref} format (e.g.
-\code{"NovoNordisk-OpenSource/mighty.standards/components@main"}).
+GitHub reference (e.g.
+\code{"github::NovoNordisk-OpenSource/mighty.standards/components@main"}). See
+\code{\link[mighty.component:mighty_repo]{mighty.component::mighty_repo()}} for all supported formats.
 }
 \section{Write Config}{
 

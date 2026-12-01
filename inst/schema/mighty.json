@@ -14,7 +14,7 @@
       }
     },
     "repos": {
-      "description": "Component repositories to search for ADaM code components, as local paths or owner/repo/subdir@ref strings",
+      "description": "Component repositories to search for ADaM code components, as local paths or github::owner/repo/subdir@ref strings. See mighty.component::mighty_repo() for all formats.",
       "oneOf": [
         {
           "type": "array",

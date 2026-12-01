@@ -68,10 +68,10 @@ resolve_subsets_domain <- function(domain) {
 
   if (
     !identical(rows, domain$rows) &&
-      !rlang::is_installed("mighty.component", version = "0.1.0.9003")
+      !rlang::is_installed("mighty.component", version = "0.2.0")
   ) {
     zephyr::msg_warning(
-      "Resolving row subsets requires {.pkg mighty.component} (>= 0.1.0.9003)"
+      "Resolving row subsets requires {.pkg mighty.component} (>= 0.2.0)"
     )
   }
 
