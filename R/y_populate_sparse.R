@@ -7,6 +7,40 @@
 #' predecessors are resolved along the chain in one run, the nearest
 #' predecessor wins per field, and circular references give an error.
 #'
+#' @details
+#' ## Fields
+#'
+#' - `origin`: kept if set, otherwise `"Predecessor"`.
+#' - `method`: unchanged.
+#' - `component`: kept if set, otherwise mapped as below. Never inherited.
+#' - Other fields: inherited from the predecessor if not set, also when
+#'   `component` is set.
+#'
+#' ## Components
+#'
+#' The `component` is mapped from the predecessor `SOURCE.COLUMN`. Base
+#' domains are the `domain` entries of `population.base` of the current
+#' domain.
+#'
+#' | Condition                          | `component.id`      |
+#' |------------------------------------|---------------------|
+#' | Current domain                     | `mighty_col_mutate` |
+#' | Only base domain, same column      | none                |
+#' | Only base domain, column in domain | `mighty_col_mutate` |
+#' | Only base domain, other column     | `mighty_col_rename` |
+#' | Any other domain                   | `mighty_col_echo`   |
+#'
+#' The first matching row applies. `SOURCE` is the predecessor domain. With
+#' several base domains, references to them are treated as any other domain.
+#'
+#' `component.with` holds `domain` and `column` (the current domain and
+#' column) and `source_column` (the predecessor column). For
+#' `mighty_col_echo` it also holds `source_domain` and `by`, the keys of the
+#' source domain: from the study domain if it is in the study, otherwise from
+#' `external_data` in `_mighty.yml`. Missing keys give an error.
+#'
+#' No component is written if the study has no `@mighty` config.
+#'
 #' @param x A [mighty_study] or [mighty_domain] object.
 #' @param ... Additional arguments passed to methods.
 #'
@@ -92,15 +126,106 @@ update_predecessor <- function(
     setdiff(y = discard) |>
     setdiff(y = names(column))
 
+  updates <- pred[updated_values]
+  if (is.null(column[["origin"]])) {
+    updates[["origin"]] <- "Predecessor"
+  }
+  if (is.null(column[["component"]])) {
+    updates[["component"]] <- predecessor_component(
+      column = column,
+      domain = x,
+      study = study
+    )
+  }
+
   do.call(
     what = update_column,
     args = c(
       x = list(x),
       id = list(id),
-      origin = list("Predecessor"),
-      pred[updated_values]
+      updates
     )
   )
+}
+
+#' Helper function to map a predecessor column to a mighty component.
+#' Returns `NULL` when no component applies: no `@mighty` config, or the
+#' column is taken as is from the only base domain.
+#' @noRd
+predecessor_component <- function(column, domain, study) {
+  if (is.null(study@mighty)) {
+    return(NULL)
+  }
+
+  pred <- parse_predecessor(
+    method = column$method,
+    study_domains = names(study)
+  )
+
+  base_domains <- domain$population$base |>
+    lapply(FUN = \(x) x[["domain"]]) |>
+    unlist()
+  single_base <- length(base_domains) == 1L && pred$domain %in% base_domains
+
+  if (single_base && pred$column == column$id) {
+    return(NULL)
+  }
+
+  if (pred$domain == domain$id || single_base) {
+    id <- if (pred$column %in% list_ids(domain$columns)) {
+      "mighty_col_mutate"
+    } else {
+      "mighty_col_rename"
+    }
+    with <- list(
+      domain = domain$id,
+      column = column$id,
+      source_column = pred$column
+    )
+    return(list(id = id, with = with))
+  }
+
+  with <- list(
+    domain = domain$id,
+    column = column$id,
+    source_domain = pred$domain,
+    source_column = pred$column,
+    by = predecessor_keys(
+      domain = pred$domain,
+      study = study,
+      path = paste(domain$id, column$id, sep = ".")
+    )
+  )
+
+  list(id = "mighty_col_echo", with = with)
+}
+
+#' Helper function to get the keys of a predecessor domain, either from the
+#' study or from `external_data` in `_mighty.yml`.
+#' @noRd
+predecessor_keys <- function(domain, study, path) {
+  if (domain %in% names(study)) {
+    keys <- study[[domain]]$keys
+  } else {
+    external <- study@mighty$external_data
+    keys <- lapply(
+      X = external[list_ids(external) %in% domain],
+      FUN = \(x) x[["keys"]]
+    )
+  }
+
+  keys <- as.character(unlist(keys))
+
+  if (!length(keys)) {
+    chain <- format_chain(path) # nolint: object_usage_linter. Used in cli glue.
+    cli::cli_abort(c(
+      "{chain}: No keys found for predecessor domain {.code {domain}}.",
+      "i" = "Add {.code {domain}} with its keys to {.field external_data} in
+      {.file _mighty.yml}."
+    ))
+  }
+
+  keys
 }
 
 #' Helper function to resolve the metadata of a predecessor, following
@@ -123,8 +248,12 @@ resolve_predecessor <- function(column, study, path, discard) {
     cli::cli_abort("Circular predecessor reference: {cycle}")
   }
 
-  pred_table <- gsub(pattern = "\\..*$", replacement = "", x = column$method)
-  pred_column <- gsub(pattern = "^.*\\.", replacement = "", x = column$method)
+  parsed <- parse_predecessor(
+    method = column$method,
+    study_domains = names(study)
+  )
+  pred_table <- parsed$domain
+  pred_column <- parsed$column
 
   if (!pred_table %in% names(study)) {
     zephyr::msg_debug(

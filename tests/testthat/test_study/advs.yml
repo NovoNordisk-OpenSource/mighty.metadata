@@ -5,6 +5,13 @@ class: BASIC DATA STRUCTURE
 structure: One record per vital sign parameter, per visit, per subject
 keys: [USUBJID, PARAMCD, AVISITN]
 
+population:
+  base:
+    - domain: VS
+      depends:
+        - VSTESTCD
+      filter: VSTESTCD != ""
+
 documents:
   - id: SUPPDOC001
 
