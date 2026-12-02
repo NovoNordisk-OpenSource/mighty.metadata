@@ -564,21 +564,33 @@ generates the program, also without data. So
 <ol style="list-style-type: decimal">
 <li>Case 4: <code>by</code> holds the keys of the source domain, from
 the study domain or from <code>external_data</code>.</li>
-<li>Case 5: the join column in the current domain is the value of
-<code>IDVAR</code> in the SUPP– data (e.g. <code>VSSPID</code>), and is
-usually not in the specification. <code>external_data</code> declares
-the columns <code>IDVAR</code> can name for each SUPP– data set, and
-<code><a href="../reference/populate_sparse.html">populate_sparse()</a></code> writes them as <code>idvar</code>.
-<code>idvar</code> is left out when the SUPP– data set only has
-subject-level records (e.g. SUPPDM). The component checks
-<code>IDVAR</code> in the data against <code>idvar</code> when it
-runs.</li>
-<li>Case 5 with several base domains: stacked domains can share variable
-names (XV uses the VS names), so <code>RDOMAIN</code> must match the
-<code>DOMAIN</code> of each row. <code><a href="../reference/populate_sparse.html">populate_sparse()</a></code> writes
-<code>domain_var: DOMAIN</code> when each SUPP– data set belongs to one
-of several base domains, also when there is only one SUPP– data
-set.</li>
+<li>Case 5: a record-level SUPP– record (<code>IDVAR</code> not blank)
+joins on <code>USUBJID</code>, <code>RDOMAIN</code> and the column that
+<code>IDVAR</code> names, which must equal <code>IDVARVAL</code>. A
+subject-level record (<code>IDVAR</code> blank, e.g. SUPPDM) joins on
+<code>USUBJID</code> only.
+<ol style="list-style-type: decimal">
+<li>
+<code>idvar</code>: the join column is the value of
+<code>IDVAR</code> in the data (e.g. <code>--SEQ</code> or
+<code>--SPID</code>), and is usually not in the specification.
+<code>external_data</code> declares the columns <code>IDVAR</code> can
+name for each SUPP– data set, and <code><a href="../reference/populate_sparse.html">populate_sparse()</a></code> writes
+them as <code>idvar</code>. The component checks <code>IDVAR</code> in
+the data against <code>idvar</code> when it runs.</li>
+<li>
+<code>domain_var</code>: the column with the domain code of each
+row, compared with <code>RDOMAIN</code>. This is needed because stacked
+domains can share variable names (XV uses the VS names).
+<code><a href="../reference/populate_sparse.html">populate_sparse()</a></code> writes it together with
+<code>idvar</code>: <code>DOMAIN</code> if it is in the specification,
+else the column that renames it
+(e.g. <code>id: SRCDOM, method: ADVS.DOMAIN</code>), else
+<code>DOMAIN</code>.</li>
+<li>Both are left out when the SUPP– data set only has subject-level
+records.</li>
+</ol>
+</li>
 </ol>
 <div class="sourceCode" id="cb10"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># _mighty.yml</span></span>
 <span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">external_data</span><span class="kw">:</span></span>
@@ -630,8 +642,8 @@ the filter key rules.</li>
 the shorthand.</li>
 <li>Join keys in <code>component.with</code>: <code>by</code> from the
 study or <code>external_data</code>, <code>idvar</code> from
-<code>external_data</code>, and <code>domain_var</code> for several base
-domains.</li>
+<code>external_data</code>, and <code>domain_var</code> from the
+specification.</li>
 <li>Field precedence for <code>origin</code>, <code>method</code> and
 <code>component</code>.</li>
 <li>Each helper and <code>mighty_complete_study()</code> give the same

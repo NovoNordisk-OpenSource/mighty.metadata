@@ -396,20 +396,26 @@ writes the join keys in `component.with`, from the study or from
 
 1.  Case 4: `by` holds the keys of the source domain, from the study
     domain or from `external_data`.
-2.  Case 5: the join column in the current domain is the value of
-    `IDVAR` in the SUPP– data (e.g. `VSSPID`), and is usually not in the
-    specification. `external_data` declares the columns `IDVAR` can name
-    for each SUPP– data set, and
-    [`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
-    writes them as `idvar`. `idvar` is left out when the SUPP– data set
-    only has subject-level records (e.g. SUPPDM). The component checks
-    `IDVAR` in the data against `idvar` when it runs.
-3.  Case 5 with several base domains: stacked domains can share variable
-    names (XV uses the VS names), so `RDOMAIN` must match the `DOMAIN`
-    of each row.
-    [`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
-    writes `domain_var: DOMAIN` when each SUPP– data set belongs to one
-    of several base domains, also when there is only one SUPP– data set.
+2.  Case 5: a record-level SUPP– record (`IDVAR` not blank) joins on
+    `USUBJID`, `RDOMAIN` and the column that `IDVAR` names, which must
+    equal `IDVARVAL`. A subject-level record (`IDVAR` blank,
+    e.g. SUPPDM) joins on `USUBJID` only.
+    1.  `idvar`: the join column is the value of `IDVAR` in the data
+        (e.g. `--SEQ` or `--SPID`), and is usually not in the
+        specification. `external_data` declares the columns `IDVAR` can
+        name for each SUPP– data set, and
+        [`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
+        writes them as `idvar`. The component checks `IDVAR` in the data
+        against `idvar` when it runs.
+    2.  `domain_var`: the column with the domain code of each row,
+        compared with `RDOMAIN`. This is needed because stacked domains
+        can share variable names (XV uses the VS names).
+        [`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
+        writes it together with `idvar`: `DOMAIN` if it is in the
+        specification, else the column that renames it
+        (e.g. `id: SRCDOM, method: ADVS.DOMAIN`), else `DOMAIN`.
+    3.  Both are left out when the SUPP– data set only has subject-level
+        records.
 
 ``` yaml
 # _mighty.yml
@@ -458,7 +464,7 @@ one component is decided during implementation.
         shorthand.
     3.  Join keys in `component.with`: `by` from the study or
         `external_data`, `idvar` from `external_data`, and `domain_var`
-        for several base domains.
+        from the specification.
     4.  Field precedence for `origin`, `method` and `component`.
     5.  Each helper and `mighty_complete_study()` give the same result
         when run again on their own output.
