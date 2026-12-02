@@ -11,6 +11,10 @@
 * `populate_sparse()` keeps a user-set `origin` and `component` instead of
   setting `origin` to `"Predecessor"` (#88).
 * Lowercase predecessor references, e.g. `adsl.age`, give an error (#88).
+* New `resolve_components()` fills a column's missing `origin` and `method`
+  from the `@origin` and `@method` tags of its component, rendered with
+  `component.with`. Values set by the user or by `populate_sparse()` win.
+  mighty.component is now in Imports (#23).
 
 # mighty.metadata 0.2.1
 

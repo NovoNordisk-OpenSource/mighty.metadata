@@ -139,8 +139,9 @@ study@study
 study@mighty
 #> <mighty.metadata::mighty_config>
 #> External data: 3 sources (`DM`, `VS`, and `AE`)
-#> Repos: 2 (`github::NovoNordisk-OpenSource/mighty.standards/components@main` and
-#> `.`)
+#> Repos: 2
+#> (`github::NovoNordisk-OpenSource/mighty.standards/components@feat/75-origin-method-tags`
+#> and `.`)
 ```
 
 ## Useful links
