@@ -305,12 +305,15 @@ The parts must have the same `QNAM` and column, and each SUPP-- data set must be
 So `populate_sparse()` writes the join keys in `component.with`, from the study or from `external_data` in `_mighty.yml` (`@mighty`):
 
 1. Case 4: `by` holds the keys of the source domain, from the study domain or from `external_data`.
-1. Case 5: the join column in the current domain is the value of `IDVAR` in the SUPP-- data (e.g. `VSSPID`), and is usually not in the specification.
-   `external_data` declares the columns `IDVAR` can name for each SUPP-- data set, and `populate_sparse()` writes them as `idvar`.
-   `idvar` is left out when the SUPP-- data set only has subject-level records (e.g. SUPPDM).
-   The component checks `IDVAR` in the data against `idvar` when it runs.
-1. Case 5 with several base domains: stacked domains can share variable names (XV uses the VS names), so `RDOMAIN` must match the `DOMAIN` of each row.
-   `populate_sparse()` writes `domain_var: DOMAIN` when each SUPP-- data set belongs to one of several base domains, also when there is only one SUPP-- data set.
+1. Case 5: a record-level SUPP-- record (`IDVAR` not blank) joins on `USUBJID`, `RDOMAIN` and the column that `IDVAR` names, which must equal `IDVARVAL`.
+   A subject-level record (`IDVAR` blank, e.g. SUPPDM) joins on `USUBJID` only.
+   1. `idvar`: the join column is the value of `IDVAR` in the data (e.g. `--SEQ` or `--SPID`), and is usually not in the specification.
+      `external_data` declares the columns `IDVAR` can name for each SUPP-- data set, and `populate_sparse()` writes them as `idvar`.
+      The component checks `IDVAR` in the data against `idvar` when it runs.
+   1. `domain_var`: the column with the domain code of each row, compared with `RDOMAIN`.
+      This is needed because stacked domains can share variable names (XV uses the VS names).
+      `populate_sparse()` writes it together with `idvar`: `DOMAIN` if it is in the specification, else the column that renames it (e.g. `id: SRCDOM, method: ADVS.DOMAIN`), else `DOMAIN`.
+   1. Both are left out when the SUPP-- data set only has subject-level records.
 
 ```yaml
 # _mighty.yml
@@ -350,7 +353,7 @@ The first four components are already implemented in {mighty}, and the standard 
 1. Add unit tests in {mighty.metadata} for:
    1. Parsing of the two- and three-part predecessor notation, including the filter key rules.
    1. The expanded form parses to the same `component.with` as the shorthand.
-   1. Join keys in `component.with`: `by` from the study or `external_data`, `idvar` from `external_data`, and `domain_var` for several base domains.
+   1. Join keys in `component.with`: `by` from the study or `external_data`, `idvar` from `external_data`, and `domain_var` from the specification.
    1. Field precedence for `origin`, `method` and `component`.
    1. Each helper and `mighty_complete_study()` give the same result when run again on their own output.
    1. Predecessor chains resolve in one run.
