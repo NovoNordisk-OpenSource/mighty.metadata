@@ -321,9 +321,22 @@ label and type.
 
 [`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
 sets or rewrites `method` to the expanded form used in define.xml, and
-writes `component.id` and, if needed, `component.with` (`domain`,
-`column`, optional `filter`) for code generation. Example for a column
-in `ADAE` (case 4):
+writes `component.id` and, if needed, `component.with` for code
+generation. `component.with` uses the names of the existing
+{mighty.standards} components:
+
+1.  `domain` and `column`: the current domain and the column being
+    created.
+2.  `source_domain` and `source_column`: the predecessor.
+3.  `filter`: the filter of a three-part reference (see below).
+4.  Join keys (see [Join keys](#join-keys)).
+
+Rename (case 2) and mutate (case 3) get `domain`, `column` and
+`source_column` only.
+[`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
+writes no component when `@mighty` is `NULL`.
+
+Example for a column in `ADAE` (case 4):
 
 ``` yaml
 # input
@@ -337,8 +350,11 @@ in `ADAE` (case 4):
   component:
     id: mighty_col_echo
     with:
-      domain: ADSL
+      domain: ADAE
       column: AGE
+      source_domain: ADSL
+      source_column: AGE
+      by: [STUDYID, USUBJID]
 ```
 
 The three-part notation `DOMAIN.VALUE.COLUMN` filters the predecessor
@@ -356,15 +372,77 @@ origin: Predecessor
 component:
   id: mighty_merge_supp
   with:
-    domain: SUPPDM
-    column: QVAL
+    domain: ADSL
+    column: EFFICACY
+    source_domain: SUPPDM
+    source_column: QVAL
     filter:
       QNAM: EFFICACY
 ```
 
-{mighty.metadata} only passes domain, column and filter in
-`component.with`. Components choose their own join keys (e.g. `USUBJID`,
-or `IDVAR`/`IDVARVAL` for SUPP–).
+A SUPP– qualifier can come from the SUPP– data sets of several base
+domains, e.g. `SUPPVS.CLSIG.QVAL, SUPPXV.CLSIG.QVAL` with base domains
+VS and XV. The parts must have the same `QNAM` and column, and each
+SUPP– data set must belong to a base domain. `source_domain` then lists
+the data sets, and `origin` is `Derived`.
+
+#### Join keys
+
+{mighty} must know every column a component depends on when it generates
+the program, also without data. So
+[`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
+writes the join keys in `component.with`, from the study or from
+`external_data` in `_mighty.yml` (`@mighty`):
+
+1.  Case 4: `by` holds the keys of the source domain, from the study
+    domain or from `external_data`.
+2.  Case 5: a record-level SUPP– record (`IDVAR` not blank) joins on
+    `USUBJID`, `RDOMAIN` and the column that `IDVAR` names, which must
+    equal `IDVARVAL`. A subject-level record (`IDVAR` blank,
+    e.g. SUPPDM) joins on `USUBJID` only.
+    1.  `idvar`: the join column is the value of `IDVAR` in the data
+        (e.g. `--SEQ` or `--SPID`), and is usually not in the
+        specification. `external_data` declares the columns `IDVAR` can
+        name for each SUPP– data set, and
+        [`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
+        writes them as `idvar`. The component checks `IDVAR` in the data
+        against `idvar` when it runs.
+    2.  `domain_var`: the column with the domain code of each row,
+        compared with `RDOMAIN`. This is needed because stacked domains
+        can share variable names (XV uses the VS names).
+        [`populate_sparse()`](https://novonordisk-opensource.github.io/mighty.metadata/reference/populate_sparse.md)
+        writes it together with `idvar`: `DOMAIN` if it is in the
+        specification, else the column that renames it
+        (e.g. `id: SRCDOM, method: ADVS.DOMAIN`), else `DOMAIN`.
+    3.  Both are left out when the SUPP– data set only has subject-level
+        records.
+
+``` yaml
+# _mighty.yml
+external_data:
+  - id: SUPPVS
+    keys: [STUDYID, RDOMAIN, USUBJID, IDVAR, IDVARVAL, QNAM]
+    idvar: [VSSPID]
+  - id: SUPPXV
+    keys: [STUDYID, RDOMAIN, USUBJID, IDVAR, IDVARVAL, QNAM]
+    idvar: [VSSPID]
+
+# ADVS, base domains VS and XV, after populate_sparse()
+- id: CLSIG
+  method: 'SUPPVS.QVAL where QNAM="CLSIG", SUPPXV.QVAL where QNAM="CLSIG"'
+  origin: Derived
+  component:
+    id: mighty_merge_supp
+    with:
+      domain: ADVS
+      column: CLSIG
+      source_domain: [SUPPVS, SUPPXV]
+      source_column: QVAL
+      filter:
+        QNAM: CLSIG
+      domain_var: DOMAIN
+      idvar: [VSSPID]
+```
 
 The first four components are already implemented in {mighty}, and the
 standard components exist in {mighty.standards}. `mighty_merge_supp` and
@@ -384,13 +462,16 @@ one component is decided during implementation.
         including the filter key rules.
     2.  The expanded form parses to the same `component.with` as the
         shorthand.
-    3.  Field precedence for `origin`, `method` and `component`.
-    4.  Each helper and `mighty_complete_study()` give the same result
+    3.  Join keys in `component.with`: `by` from the study or
+        `external_data`, `idvar` from `external_data`, and `domain_var`
+        from the specification.
+    4.  Field precedence for `origin`, `method` and `component`.
+    5.  Each helper and `mighty_complete_study()` give the same result
         when run again on their own output.
-    5.  Predecessor chains resolve in one run.
-    6.  Circular predecessor references give an error.
-    7.  Read-only properties of `mighty_complete_study()`.
-    8.  `resolve_components()` returns the study unchanged when
+    6.  Predecessor chains resolve in one run.
+    7.  Circular predecessor references give an error.
+    8.  Read-only properties of `mighty_complete_study()`.
+    9.  `resolve_components()` returns the study unchanged when
         `@mighty` is `NULL`.
 
 ## Risks
@@ -461,5 +542,10 @@ None.
   components](https://github.com/NovoNordisk-OpenSource/mighty.standards/milestone/5)
 - [mighty.standards#72: supp: add supplemental
   qualifiers](https://github.com/NovoNordisk-OpenSource/mighty.standards/issues/72)
+- [mighty.standards#74: Change mighty_col\_\* parameters to the
+  mighty.metadata
+  interface](https://github.com/NovoNordisk-OpenSource/mighty.standards/issues/74)
+- [mighty.standards#76: mighty_merge_supp: join a supplemental
+  qualifier](https://github.com/NovoNordisk-OpenSource/mighty.standards/issues/76)
 - [mighty#95: Reference SUPP– qualifiers directly from the domain
   specification](https://github.com/NovoNordisk-OpenSource/mighty/issues/95)
