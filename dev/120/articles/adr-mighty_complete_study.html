@@ -485,9 +485,25 @@ label and type.</p>
 <p><code><a href="../reference/populate_sparse.html">populate_sparse()</a></code> sets or rewrites <code>method</code>
 to the expanded form used in define.xml, and writes
 <code>component.id</code> and, if needed, <code>component.with</code>
-(<code>domain</code>, <code>column</code>, optional <code>filter</code>)
-for code generation. Example for a column in <code>ADAE</code> (case
-4):</p>
+for code generation. <code>component.with</code> uses the names of the
+existing {mighty.standards} components:</p>
+<ol style="list-style-type: decimal">
+<li>
+<code>domain</code> and <code>column</code>: the current domain and
+the column being created.</li>
+<li>
+<code>source_domain</code> and <code>source_column</code>: the
+predecessor.</li>
+<li>
+<code>filter</code>: the filter of a three-part reference (see
+below).</li>
+<li>Join keys (see <a href="#join-keys">Join keys</a>).</li>
+</ol>
+<p>Rename (case 2) and mutate (case 3) get <code>domain</code>,
+<code>column</code> and <code>source_column</code> only.
+<code><a href="../reference/populate_sparse.html">populate_sparse()</a></code> writes no component when
+<code>@mighty</code> is <code>NULL</code>.</p>
+<p>Example for a column in <code>ADAE</code> (case 4):</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># input</span></span>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> AGE</span></span>
 <span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="at">  </span><span class="fu">method</span><span class="kw">:</span><span class="at"> ADSL.AGE</span></span>
@@ -499,8 +515,11 @@ for code generation. Example for a column in <code>ADAE</code> (case
 <span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="at">  </span><span class="fu">component</span><span class="kw">:</span></span>
 <span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="at">    </span><span class="fu">id</span><span class="kw">:</span><span class="at"> mighty_col_echo</span></span>
 <span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="at">      </span><span class="fu">domain</span><span class="kw">:</span><span class="at"> ADSL</span></span>
-<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="at">      </span><span class="fu">column</span><span class="kw">:</span><span class="at"> AGE</span></span></code></pre></div>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="at">      </span><span class="fu">domain</span><span class="kw">:</span><span class="at"> ADAE</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="at">      </span><span class="fu">column</span><span class="kw">:</span><span class="at"> AGE</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="at">      </span><span class="fu">source_domain</span><span class="kw">:</span><span class="at"> ADSL</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="at">      </span><span class="fu">source_column</span><span class="kw">:</span><span class="at"> AGE</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="at">      </span><span class="fu">by</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">STUDYID</span><span class="kw">,</span><span class="at"> USUBJID</span><span class="kw">]</span></span></code></pre></div>
 <p>The three-part notation <code>DOMAIN.VALUE.COLUMN</code> filters the
 predecessor domain on <code>VALUE</code>. The filter key is derived from
 the domain prefix:</p>
@@ -521,19 +540,88 @@ SUPP–:</p>
 <span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">component</span><span class="kw">:</span></span>
 <span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="at">  </span><span class="fu">id</span><span class="kw">:</span><span class="at"> mighty_merge_supp</span></span>
 <span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="at">  </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="at">    </span><span class="fu">domain</span><span class="kw">:</span><span class="at"> SUPPDM</span></span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="at">    </span><span class="fu">column</span><span class="kw">:</span><span class="at"> QVAL</span></span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="at">    </span><span class="fu">filter</span><span class="kw">:</span></span>
-<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="at">      </span><span class="fu">QNAM</span><span class="kw">:</span><span class="at"> EFFICACY</span></span></code></pre></div>
-<p>{mighty.metadata} only passes domain, column and filter in
-<code>component.with</code>. Components choose their own join keys
-(e.g. <code>USUBJID</code>, or <code>IDVAR</code>/<code>IDVARVAL</code>
-for SUPP–).</p>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="at">    </span><span class="fu">domain</span><span class="kw">:</span><span class="at"> ADSL</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="at">    </span><span class="fu">column</span><span class="kw">:</span><span class="at"> EFFICACY</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="at">    </span><span class="fu">source_domain</span><span class="kw">:</span><span class="at"> SUPPDM</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="at">    </span><span class="fu">source_column</span><span class="kw">:</span><span class="at"> QVAL</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="at">    </span><span class="fu">filter</span><span class="kw">:</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="at">      </span><span class="fu">QNAM</span><span class="kw">:</span><span class="at"> EFFICACY</span></span></code></pre></div>
+<p>A SUPP– qualifier can come from the SUPP– data sets of several base
+domains, e.g. <code>SUPPVS.CLSIG.QVAL, SUPPXV.CLSIG.QVAL</code> with
+base domains VS and XV. The parts must have the same <code>QNAM</code>
+and column, and each SUPP– data set must belong to a base domain.
+<code>source_domain</code> then lists the data sets, and
+<code>origin</code> is <code>Derived</code>.</p>
+<div class="section level4">
+<h4 id="join-keys">Join keys<a class="anchor" aria-label="anchor" href="#join-keys"></a>
+</h4>
+<p>{mighty} must know every column a component depends on when it
+generates the program, also without data. So
+<code><a href="../reference/populate_sparse.html">populate_sparse()</a></code> writes the join keys in
+<code>component.with</code>, from the study or from
+<code>external_data</code> in <code>_mighty.yml</code>
+(<code>@mighty</code>):</p>
+<ol style="list-style-type: decimal">
+<li>Case 4: <code>by</code> holds the keys of the source domain, from
+the study domain or from <code>external_data</code>.</li>
+<li>Case 5: a record-level SUPP– record (<code>IDVAR</code> not blank)
+joins on <code>USUBJID</code>, <code>RDOMAIN</code> and the column that
+<code>IDVAR</code> names, which must equal <code>IDVARVAL</code>. A
+subject-level record (<code>IDVAR</code> blank, e.g. SUPPDM) joins on
+<code>USUBJID</code> only.
+<ol style="list-style-type: decimal">
+<li>
+<code>idvar</code>: the join column is the value of
+<code>IDVAR</code> in the data (e.g. <code>--SEQ</code> or
+<code>--SPID</code>), and is usually not in the specification.
+<code>external_data</code> declares the columns <code>IDVAR</code> can
+name for each SUPP– data set, and <code><a href="../reference/populate_sparse.html">populate_sparse()</a></code> writes
+them as <code>idvar</code>. The component checks <code>IDVAR</code> in
+the data against <code>idvar</code> when it runs.</li>
+<li>
+<code>domain_var</code>: the column with the domain code of each
+row, compared with <code>RDOMAIN</code>. This is needed because stacked
+domains can share variable names (XV uses the VS names).
+<code><a href="../reference/populate_sparse.html">populate_sparse()</a></code> writes it together with
+<code>idvar</code>: <code>DOMAIN</code> if it is in the specification,
+else the column that renames it
+(e.g. <code>id: SRCDOM, method: ADVS.DOMAIN</code>), else
+<code>DOMAIN</code>.</li>
+<li>Both are left out when the SUPP– data set only has subject-level
+records.</li>
+</ol>
+</li>
+</ol>
+<div class="sourceCode" id="cb10"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># _mighty.yml</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">external_data</span><span class="kw">:</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> SUPPVS</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="at">    </span><span class="fu">keys</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">STUDYID</span><span class="kw">,</span><span class="at"> RDOMAIN</span><span class="kw">,</span><span class="at"> USUBJID</span><span class="kw">,</span><span class="at"> IDVAR</span><span class="kw">,</span><span class="at"> IDVARVAL</span><span class="kw">,</span><span class="at"> QNAM</span><span class="kw">]</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="at">    </span><span class="fu">idvar</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">VSSPID</span><span class="kw">]</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> SUPPXV</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="at">    </span><span class="fu">keys</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">STUDYID</span><span class="kw">,</span><span class="at"> RDOMAIN</span><span class="kw">,</span><span class="at"> USUBJID</span><span class="kw">,</span><span class="at"> IDVAR</span><span class="kw">,</span><span class="at"> IDVARVAL</span><span class="kw">,</span><span class="at"> QNAM</span><span class="kw">]</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="at">    </span><span class="fu">idvar</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">VSSPID</span><span class="kw">]</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co"># ADVS, base domains VS and XV, after populate_sparse()</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> CLSIG</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="at">  </span><span class="fu">method</span><span class="kw">:</span><span class="at"> </span><span class="st">'SUPPVS.QVAL where QNAM="CLSIG", SUPPXV.QVAL where QNAM="CLSIG"'</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="at">  </span><span class="fu">origin</span><span class="kw">:</span><span class="at"> Derived</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="at">  </span><span class="fu">component</span><span class="kw">:</span></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a><span class="at">    </span><span class="fu">id</span><span class="kw">:</span><span class="at"> mighty_merge_supp</span></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="at">      </span><span class="fu">domain</span><span class="kw">:</span><span class="at"> ADVS</span></span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a><span class="at">      </span><span class="fu">column</span><span class="kw">:</span><span class="at"> CLSIG</span></span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a><span class="at">      </span><span class="fu">source_domain</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">SUPPVS</span><span class="kw">,</span><span class="at"> SUPPXV</span><span class="kw">]</span></span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a><span class="at">      </span><span class="fu">source_column</span><span class="kw">:</span><span class="at"> QVAL</span></span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a><span class="at">      </span><span class="fu">filter</span><span class="kw">:</span></span>
+<span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a><span class="at">        </span><span class="fu">QNAM</span><span class="kw">:</span><span class="at"> CLSIG</span></span>
+<span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a><span class="at">      </span><span class="fu">domain_var</span><span class="kw">:</span><span class="at"> DOMAIN</span></span>
+<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a><span class="at">      </span><span class="fu">idvar</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">VSSPID</span><span class="kw">]</span></span></code></pre></div>
 <p>The first four components are already implemented in {mighty}, and
 the standard components exist in {mighty.standards}.
 <code>mighty_merge_supp</code> and <code>mighty_merge_param</code> are
 new and have to be written; whether they become one component is decided
 during implementation.</p>
+</div>
 </div>
 </div>
 <div class="section level2">
@@ -552,6 +640,10 @@ by this new class.</li>
 the filter key rules.</li>
 <li>The expanded form parses to the same <code>component.with</code> as
 the shorthand.</li>
+<li>Join keys in <code>component.with</code>: <code>by</code> from the
+study or <code>external_data</code>, <code>idvar</code> from
+<code>external_data</code>, and <code>domain_var</code> from the
+specification.</li>
 <li>Field precedence for <code>origin</code>, <code>method</code> and
 <code>component</code>.</li>
 <li>Each helper and <code>mighty_complete_study()</code> give the same
@@ -585,26 +677,26 @@ could be <code>Derived</code> and <code>Assigned</code>
 respectively.</p>
 <p>This requires a later update in {mighty.component} to support
 definitions like:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co">#' @title Double a column</span></span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#' @description</span></span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#' Creates a new column as two times an existing column.</span></span>
-<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#'</span></span>
-<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#' @param domain `character` Name of the domain</span></span>
-<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#' @param output `character` Name of the new column</span></span>
-<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#' @param input `character` Name of the existing column</span></span>
-<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#' @type column</span></span>
-<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#' @origin </span><span class="re">{{{</span><span class="co">output</span><span class="re">}}}</span><span class="co"> Derived</span></span>
-<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#' @origin Y Assigned</span></span>
-<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#' @method </span><span class="re">{{{</span><span class="co">output</span><span class="re">}}}</span><span class="co"> Two times the input column</span></span>
-<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#' @method Y Hardcoded to "Hello"</span></span>
-<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#' @depends </span><span class="re">{{{</span><span class="co">domain</span><span class="re">}}}</span><span class="co"> </span><span class="re">{{{</span><span class="co">input</span><span class="re">}}}</span></span>
-<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co">#' @outputs </span><span class="re">{{{</span><span class="co">output</span><span class="re">}}}</span><span class="co"> Y # Possibly outdated</span></span>
-<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a><span class="co">#' @code</span></span>
-<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a>{{{domain}}} <span class="ot">&lt;-</span> {{{domain}}} <span class="sc">|&gt;</span></span>
-<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
-<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a>    {{{output}}} <span class="ot">=</span> <span class="dv">2</span> <span class="sc">*</span> {{{input}}},</span>
-<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a>   <span class="at">Y =</span> <span class="st">"Hello"</span></span>
-<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co">#' @title Double a column</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#' @description</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#' Creates a new column as two times an existing column.</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#'</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#' @param domain `character` Name of the domain</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#' @param output `character` Name of the new column</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#' @param input `character` Name of the existing column</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#' @type column</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#' @origin </span><span class="re">{{{</span><span class="co">output</span><span class="re">}}}</span><span class="co"> Derived</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#' @origin Y Assigned</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#' @method </span><span class="re">{{{</span><span class="co">output</span><span class="re">}}}</span><span class="co"> Two times the input column</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#' @method Y Hardcoded to "Hello"</span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#' @depends </span><span class="re">{{{</span><span class="co">domain</span><span class="re">}}}</span><span class="co"> </span><span class="re">{{{</span><span class="co">input</span><span class="re">}}}</span></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co">#' @outputs </span><span class="re">{{{</span><span class="co">output</span><span class="re">}}}</span><span class="co"> Y # Possibly outdated</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="co">#' @code</span></span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a>{{{domain}}} <span class="ot">&lt;-</span> {{{domain}}} <span class="sc">|&gt;</span></span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a>    {{{output}}} <span class="ot">=</span> <span class="dv">2</span> <span class="sc">*</span> {{{input}}},</span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a>   <span class="at">Y =</span> <span class="st">"Hello"</span></span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a>  )</span></code></pre></div>
 <p>This implementation is pushed to the next iteration of the suggested
 implementation.</p>
 </div>
@@ -633,6 +725,10 @@ milestone: 0.1.1 integration with mighty.metadata</a></li>
 milestone: initial release with internal components</a></li>
 <li><a href="https://github.com/NovoNordisk-OpenSource/mighty.standards/issues/72" class="external-link">mighty.standards#72:
 supp: add supplemental qualifiers</a></li>
+<li><a href="https://github.com/NovoNordisk-OpenSource/mighty.standards/issues/74" class="external-link">mighty.standards#74:
+Change mighty_col_* parameters to the mighty.metadata interface</a></li>
+<li><a href="https://github.com/NovoNordisk-OpenSource/mighty.standards/issues/76" class="external-link">mighty.standards#76:
+mighty_merge_supp: join a supplemental qualifier</a></li>
 <li><a href="https://github.com/NovoNordisk-OpenSource/mighty/issues/95" class="external-link">mighty#95:
 Reference SUPP– qualifiers directly from the domain
 specification</a></li>
