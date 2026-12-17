@@ -4,7 +4,8 @@
   GitHub component repos, required by mighty.component 0.2.0 (#64).
 * `populate_sparse()` writes a `component` for two-part predecessor
   references, as {mighty} does: `mighty_col_mutate` for a column of the
-  current domain, `mighty_col_rename` for another column of a single base
+  current domain or a shared column of a single base domain,
+  `mighty_col_rename` for another column of a single base
   domain, and `mighty_col_echo` otherwise, with `by` keys from the study or
   `external_data`. No component is written for the same column of a single
   base domain, or without `_mighty.yml` (#88).

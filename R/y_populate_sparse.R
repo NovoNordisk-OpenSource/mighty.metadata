@@ -27,11 +27,14 @@
 #' | Current domain                     | `mighty_col_mutate` |
 #' | Only base domain, same column      | none                |
 #' | Only base domain, column in domain | `mighty_col_mutate` |
+#' | Only base domain, shared source    | `mighty_col_mutate` |
 #' | Only base domain, other column     | `mighty_col_rename` |
 #' | Any other domain                   | `mighty_col_echo`   |
 #'
-#' The first matching row applies. `SOURCE` is the predecessor domain. With
-#' several base domains, references to them are treated as any other domain.
+#' The first matching row applies. `SOURCE` is the predecessor domain. A
+#' source is shared when several columns in the current domain reference
+#' the same `SOURCE.COLUMN`. With several base domains, references to them
+#' are treated as any other domain.
 #'
 #' `component.with` holds `domain` and `column` (the current domain and
 #' column) and `source_column` (the predecessor column). For
@@ -89,13 +92,18 @@ populate_sparse_domain <- function(domain, study) {
     return(domain)
   }
 
+  methods <- lapply(domain$columns, \(x) x[["method"]]) |>
+    unlist()
+  shared_methods <- methods[duplicated(methods)]
+
   S7::valid_eventually(domain, \(domain) {
     Reduce(
       f = \(init, x) {
         update_predecessor(
           x = init,
           id = x,
-          study = study
+          study = study,
+          shared_methods = shared_methods
         )
       },
       x = predecessors,
@@ -111,6 +119,7 @@ update_predecessor <- function(
   x,
   id,
   study,
+  shared_methods,
   discard = predecessor_discard
 ) {
   column <- select_column(x = x, id = id)
@@ -134,7 +143,8 @@ update_predecessor <- function(
     updates[["component"]] <- predecessor_component(
       column = column,
       domain = x,
-      study = study
+      study = study,
+      shared_methods = shared_methods
     )
   }
 
@@ -152,7 +162,7 @@ update_predecessor <- function(
 #' Returns `NULL` when no component applies: no `@mighty` config, or the
 #' column is taken as is from the only base domain.
 #' @noRd
-predecessor_component <- function(column, domain, study) {
+predecessor_component <- function(column, domain, study, shared_methods) {
   if (is.null(study@mighty)) {
     return(NULL)
   }
@@ -172,7 +182,8 @@ predecessor_component <- function(column, domain, study) {
   }
 
   if (pred$domain == domain$id || single_base) {
-    id <- if (pred$column %in% list_ids(domain$columns)) {
+    shared <- column$method %in% shared_methods
+    id <- if (shared || pred$column %in% list_ids(domain$columns)) {
       "mighty_col_mutate"
     } else {
       "mighty_col_rename"

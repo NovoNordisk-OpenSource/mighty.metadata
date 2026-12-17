@@ -42,13 +42,16 @@ domain.\tabular{ll}{
    Current domain \tab \code{mighty_col_mutate} \cr
    Only base domain, same column \tab none \cr
    Only base domain, column in domain \tab \code{mighty_col_mutate} \cr
+   Only base domain, shared source \tab \code{mighty_col_mutate} \cr
    Only base domain, other column \tab \code{mighty_col_rename} \cr
    Any other domain \tab \code{mighty_col_echo} \cr
 }
 
 
-The first matching row applies. \code{SOURCE} is the predecessor domain. With
-several base domains, references to them are treated as any other domain.
+The first matching row applies. \code{SOURCE} is the predecessor domain. A
+source is shared when several columns in the current domain reference
+the same \code{SOURCE.COLUMN}. With several base domains, references to them
+are treated as any other domain.
 
 \code{component.with} holds \code{domain} and \code{column} (the current domain and
 column) and \code{source_column} (the predecessor column). For

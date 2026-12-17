@@ -300,6 +300,19 @@ test_that("populate_sparse() maps predecessors to components", {
     ))
 })
 
+test_that("populate_sparse() mutates both columns sharing a base predecessor", {
+  study <- test_path("test_study") |>
+    mighty_study()
+  study$ADVS <- add_column(study$ADVS, id = "TESTCD2", method = "VS.VSTESTCD")
+
+  advs <- populate_sparse(study)$ADVS
+
+  select_column(advs, "PARAMCD")$component$id |>
+    expect_identical("mighty_col_mutate")
+  select_column(advs, "TESTCD2")$component$id |>
+    expect_identical("mighty_col_mutate")
+})
+
 test_that("populate_sparse() echoes base domains with several base domains", {
   study <- test_path("test_study") |>
     mighty_study()
