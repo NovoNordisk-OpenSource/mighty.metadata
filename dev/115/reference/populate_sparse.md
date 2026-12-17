@@ -60,12 +60,14 @@ domain.
 | Current domain                     | `mighty_col_mutate` |
 | Only base domain, same column      | none                |
 | Only base domain, column in domain | `mighty_col_mutate` |
+| Only base domain, shared source    | `mighty_col_mutate` |
 | Only base domain, other column     | `mighty_col_rename` |
 | Any other domain                   | `mighty_col_echo`   |
 
-The first matching row applies. `SOURCE` is the predecessor domain. With
-several base domains, references to them are treated as any other
-domain.
+The first matching row applies. `SOURCE` is the predecessor domain. A
+source is shared when several columns in the current domain reference
+the same `SOURCE.COLUMN`. With several base domains, references to them
+are treated as any other domain.
 
 `component.with` holds `domain` and `column` (the current domain and
 column) and `source_column` (the predecessor column). For

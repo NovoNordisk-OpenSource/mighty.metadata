@@ -108,8 +108,10 @@ column metadata populated.</p>
 
 <p>The <code>component</code> is mapped from the predecessor <code>SOURCE.COLUMN</code>. Base
 domains are the <code>domain</code> entries of <code>population.base</code> of the current
-domain.</p><table class="table table"><tr><td>Condition</td><td><code>component.id</code></td></tr><tr><td>Current domain</td><td><code>mighty_col_mutate</code></td></tr><tr><td>Only base domain, same column</td><td>none</td></tr><tr><td>Only base domain, column in domain</td><td><code>mighty_col_mutate</code></td></tr><tr><td>Only base domain, other column</td><td><code>mighty_col_rename</code></td></tr><tr><td>Any other domain</td><td><code>mighty_col_echo</code></td></tr></table><p>The first matching row applies. <code>SOURCE</code> is the predecessor domain. With
-several base domains, references to them are treated as any other domain.</p>
+domain.</p><table class="table table"><tr><td>Condition</td><td><code>component.id</code></td></tr><tr><td>Current domain</td><td><code>mighty_col_mutate</code></td></tr><tr><td>Only base domain, same column</td><td>none</td></tr><tr><td>Only base domain, column in domain</td><td><code>mighty_col_mutate</code></td></tr><tr><td>Only base domain, shared source</td><td><code>mighty_col_mutate</code></td></tr><tr><td>Only base domain, other column</td><td><code>mighty_col_rename</code></td></tr><tr><td>Any other domain</td><td><code>mighty_col_echo</code></td></tr></table><p>The first matching row applies. <code>SOURCE</code> is the predecessor domain. A
+source is shared when several columns in the current domain reference
+the same <code>SOURCE.COLUMN</code>. With several base domains, references to them
+are treated as any other domain.</p>
 <p><code>component.with</code> holds <code>domain</code> and <code>column</code> (the current domain and
 column) and <code>source_column</code> (the predecessor column). For
 <code>mighty_col_echo</code> it also holds <code>source_domain</code> and <code>by</code>, the keys of the
