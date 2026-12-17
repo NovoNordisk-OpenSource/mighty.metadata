@@ -92,18 +92,13 @@ populate_sparse_domain <- function(domain, study) {
     return(domain)
   }
 
-  methods <- lapply(domain$columns, \(x) x[["method"]]) |>
-    unlist()
-  shared_methods <- methods[duplicated(methods)]
-
   S7::valid_eventually(domain, \(domain) {
     Reduce(
       f = \(init, x) {
         update_predecessor(
           x = init,
           id = x,
-          study = study,
-          shared_methods = shared_methods
+          study = study
         )
       },
       x = predecessors,
@@ -119,7 +114,6 @@ update_predecessor <- function(
   x,
   id,
   study,
-  shared_methods,
   discard = predecessor_discard
 ) {
   column <- select_column(x = x, id = id)
@@ -143,8 +137,7 @@ update_predecessor <- function(
     updates[["component"]] <- predecessor_component(
       column = column,
       domain = x,
-      study = study,
-      shared_methods = shared_methods
+      study = study
     )
   }
 
@@ -162,7 +155,7 @@ update_predecessor <- function(
 #' Returns `NULL` when no component applies: no `@mighty` config, or the
 #' column is taken as is from the only base domain.
 #' @noRd
-predecessor_component <- function(column, domain, study, shared_methods) {
+predecessor_component <- function(column, domain, study) {
   if (is.null(study@mighty)) {
     return(NULL)
   }
@@ -182,6 +175,9 @@ predecessor_component <- function(column, domain, study, shared_methods) {
   }
 
   if (pred$domain == domain$id || single_base) {
+    methods <- lapply(domain$columns, \(x) x[["method"]]) |>
+      unlist()
+    shared_methods <- methods[duplicated(methods)]
     shared <- column$method %in% shared_methods
     id <- if (shared || pred$column %in% list_ids(domain$columns)) {
       "mighty_col_mutate"
