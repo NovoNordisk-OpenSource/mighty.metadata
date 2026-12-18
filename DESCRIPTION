@@ -1,6 +1,6 @@
 Package: mighty.metadata
 Title: Manage 'CDISC' 'ADaM' Dataset Specifications in 'YAML' Format
-Version: 0.2.1.9002
+Version: 0.2.1.9003
 Authors@R: c(
     person("Aksel", "Thomsen", , "oath@novonordisk.com", role = c("aut", "cre")),
     person("Ari", "Siggaard Knoph", , "aikp@novonordisk.com", role = "aut"),
@@ -26,6 +26,7 @@ Depends:
 Imports:
     cli,
     glue,
+    mighty.component (>= 0.2.0),
     purrr,
     rlang,
     S7,
@@ -35,7 +36,6 @@ Imports:
     zephyr
 Suggests:
     knitr,
-    mighty.component (>= 0.2.0),
     rmarkdown,
     testthat (>= 3.0.0),
     tidyr,

@@ -12,5 +12,5 @@ external_data:
       - STUDYID
       - USUBJID
 repos:
-  - "github::NovoNordisk-OpenSource/mighty.standards/components@main"
+  - "github::NovoNordisk-OpenSource/mighty.standards/components@feat/75-origin-method-tags"
   - "."
